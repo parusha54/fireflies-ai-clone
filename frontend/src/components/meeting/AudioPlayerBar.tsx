@@ -18,6 +18,7 @@ export default function AudioPlayerBar({ title, mediaUrl, durationSeconds }: Aud
 
     const audioRef = useRef<HTMLAudioElement>(null);
     const [playbackRate, setPlaybackRate] = useState(1);
+    const [localTime, setLocalTime] = useState(0);
 
     // Sync Audio Element state with Zustand Store
     useEffect(() => {
@@ -34,6 +35,7 @@ export default function AudioPlayerBar({ title, mediaUrl, durationSeconds }: Aud
     useEffect(() => {
         if (seekTime !== null && audioRef.current) {
             audioRef.current.currentTime = seekTime;
+            setLocalTime(seekTime);
             setCurrentTime(seekTime);
             clearSeek();
         }
@@ -41,19 +43,22 @@ export default function AudioPlayerBar({ title, mediaUrl, durationSeconds }: Aud
 
     // Stop playback if current time exceeds meeting duration
     useEffect(() => {
-        if (currentTime >= durationSeconds && isPlaying) {
+        if (localTime >= durationSeconds && isPlaying) {
             setIsPlaying(false);
             if (audioRef.current) {
                 audioRef.current.pause();
                 audioRef.current.currentTime = 0;
             }
+            setLocalTime(0);
             setCurrentTime(0);
         }
-    }, [currentTime, isPlaying, durationSeconds, setIsPlaying, setCurrentTime]);
+    }, [localTime, isPlaying, durationSeconds, setIsPlaying, setCurrentTime]);
 
     const handleTimeUpdate = () => {
         if (audioRef.current) {
-            setCurrentTime(audioRef.current.currentTime);
+            const time = audioRef.current.currentTime;
+            setLocalTime(time);
+            setCurrentTime(time);
         }
     };
 
@@ -65,6 +70,7 @@ export default function AudioPlayerBar({ title, mediaUrl, durationSeconds }: Aud
 
     const handleAudioEnded = () => {
         setIsPlaying(false);
+        setLocalTime(0);
         setCurrentTime(0);
     };
 
@@ -108,7 +114,7 @@ export default function AudioPlayerBar({ title, mediaUrl, durationSeconds }: Aud
             <div className="absolute top-0 left-0 right-0 h-1 bg-border cursor-pointer group" onClick={handleProgressClick}>
                 <div 
                     className="h-full bg-brand relative group-hover:bg-brand-hover transition-colors"
-                    style={{ width: `${(currentTime / (durationSeconds || 1)) * 100}%` }}
+                    style={{ width: `${(localTime / (durationSeconds || 1)) * 100}%` }}
                 >
                     <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 bg-brand border border-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity"></div>
                 </div>
@@ -123,7 +129,7 @@ export default function AudioPlayerBar({ title, mediaUrl, durationSeconds }: Aud
                         {isPlaying ? <Pause size={18} /> : <Play size={18} className="ml-0.5" />}
                     </button>
                     <div className="flex items-center gap-1">
-                        <span className="text-xs font-mono text-foreground">{formatTime(currentTime)}</span>
+                        <span className="text-xs font-mono text-foreground">{formatTime(localTime)}</span>
                         <span className="text-xs font-mono text-muted">/</span>
                         <span className="text-xs font-mono text-muted">{formatTime(durationSeconds)}</span>
                     </div>
