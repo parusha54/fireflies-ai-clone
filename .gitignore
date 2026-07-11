@@ -1,0 +1,23 @@
+# Global ignores
+node_modules/
+.env
+.env.local
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.pytest_cache/
+app.db
+
+# Next.js
+.next/
+out/
+build/
+
+# Database files
+*.db
+fireflies.db
+
